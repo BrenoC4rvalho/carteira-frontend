@@ -14,8 +14,9 @@
 | 01 | Concluída (`frontend-spec-01`) |
 | 02 | Concluída (`frontend-spec-02`) |
 | 03 | Concluída (`frontend-spec-03`) |
-| 04 | Em andamento |
-| 05–06 | Pendentes |
+| 04 | Concluída (`frontend-spec-04`) |
+| 05 | Em andamento |
+| 06 | Pendente |
 | 07 | Aguardando documentação do backend |
 | 08 | Aguardando documentação do backend |
 
@@ -38,14 +39,19 @@
 | FE-S03-T03 | Formulários de Saída (meta obrigatória) e Entrada (meta opcional) | Concluída (e2e) |
 | FE-S03-T04 | Alternância de tipo, categoria/subcategoria, edição e escopo recorrente | Concluída (e2e) |
 | FE-S03-T05 | Testes E2E e comparação visual desktop/mobile dos modais | Concluída (16/16 e2e) |
+| FE-S04-T01 | Página de Contas bancárias com soma dos saldos e cards por conta | Concluída (e2e) |
+| FE-S04-T02 | Cadastro, edição de saldo inicial e exclusão protegida de conta | Concluída (e2e) |
+| FE-S04-T03 | Formulário de transferência exclusivo em Contas bancárias e estado < 2 contas | Concluída (e2e) |
+| FE-S04-T04 | Testes E2E e comparação visual de Contas e Transferência | Concluída (10/10 e2e) |
 
 ## Resultados dos testes
 - `npm run build`: OK.
 - `npx playwright test e2e/transactions.spec.ts` (desktop 1440×900 + mobile 390×844): 10/10 passaram.
-- `npx playwright test e2e/movement-form.spec.ts` (desktop 1440×900 + mobile 390×844): 16/16 passaram (26/26 acumulado). Comparação visual dos modais de Saída e Entrada contra o protótipo validada sem overflow (`overflowX=0`).
+- `npx playwright test e2e/movement-form.spec.ts` (desktop 1440×900 + mobile 390×844): 16/16 passaram.
+- `npx playwright test e2e/accounts.spec.ts` (desktop 1440×900 + mobile 390×844): 10/10 passaram (36/36 acumulado). Comparação visual de Contas bancárias e Nova transferência contra o protótipo validada (`overflowX=0`).
 
 ## Bloqueios / pendências
 - Playwright MCP indisponível (Chrome ausente); inspeção e comparação visual via Playwright library (`scripts/compare.mjs`).
 
 ## Próxima ação
-Spec 04: Contas bancárias e formulário exclusivo de transferência (FE-S04-T01…T04).
+Spec 05: Demais telas do protótipo (inventário, Cartões e faturas, Configurações/Metas/Subcategorias, Visão geral, Login/Cadastro/Perfil/Sair — FE-S05-T01…T07).
