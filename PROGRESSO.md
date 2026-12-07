@@ -13,7 +13,9 @@
 | 00 | Concluída (`frontend-spec-00`) |
 | 01 | Concluída (`frontend-spec-01`) |
 | 02 | Concluída (`frontend-spec-02`) |
-| 03–06 | Pendentes |
+| 03 | Concluída (`frontend-spec-03`) |
+| 04 | Em andamento |
+| 05–06 | Pendentes |
 | 07 | Aguardando documentação do backend |
 | 08 | Aguardando documentação do backend |
 
@@ -31,13 +33,19 @@
 | FE-S02-T03 | Linha responsiva e agrupamento de fatura | Concluída (e2e) |
 | FE-S02-T04 | Filtros (ativos, limpar, vazio) | Concluída (e2e) |
 | FE-S02-T05 | Seleção e pagamento em lote | Concluída (e2e) |
+| FE-S03-T01 | Diálogo base, confirmação, projeção de campos e centralização | Concluída (build OK) |
+| FE-S03-T02 | Serviço de movimentações (parcelas, recorrência, reajuste, validações) | Concluída (build OK) |
+| FE-S03-T03 | Formulários de Saída (meta obrigatória) e Entrada (meta opcional) | Concluída (e2e) |
+| FE-S03-T04 | Alternância de tipo, categoria/subcategoria, edição e escopo recorrente | Concluída (e2e) |
+| FE-S03-T05 | Testes E2E e comparação visual desktop/mobile dos modais | Concluída (16/16 e2e) |
 
 ## Resultados dos testes
 - `npm run build`: OK.
-- `npx playwright test e2e/transactions.spec.ts` (desktop 1440×900 + mobile 390×844): 10/10 passaram. Comparação visual com o protótipo (Movimentações, desktop e celular) feita; ajustados colisão da classe `collapse` com Tailwind, display do svg, line-height e margem do checkbox.
+- `npx playwright test e2e/transactions.spec.ts` (desktop 1440×900 + mobile 390×844): 10/10 passaram.
+- `npx playwright test e2e/movement-form.spec.ts` (desktop 1440×900 + mobile 390×844): 16/16 passaram (26/26 acumulado). Comparação visual dos modais de Saída e Entrada contra o protótipo validada sem overflow (`overflowX=0`).
 
 ## Bloqueios / pendências
-- Playwright MCP indisponível (Chrome ausente); inspeção via Playwright library.
+- Playwright MCP indisponível (Chrome ausente); inspeção e comparação visual via Playwright library (`scripts/compare.mjs`).
 
 ## Próxima ação
-Spec 03: formulários de Saída e Entrada (FE-S03-T01…T05).
+Spec 04: Contas bancárias e formulário exclusivo de transferência (FE-S04-T01…T04).
