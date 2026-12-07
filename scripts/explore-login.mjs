@@ -1,0 +1,21 @@
+import { chromium } from '@playwright/test';
+import fs from 'node:fs';
+
+const URL = 'https://orbita-financas.playfulbard128.chatgpt.site';
+const [w, h] = (process.argv[2] ?? '1440x900').split('x').map(Number);
+fs.mkdirSync('inspect', { recursive: true });
+const browser = await chromium.launch();
+const page = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage();
+await page.goto(URL, { waitUntil: 'networkidle' });
+await page.getByLabel('E-mail').fill('demo@exemplo.com');
+await page.getByLabel('Senha').fill('senha12345');
+await page.getByRole('button', { name: 'Entrar' }).click();
+await page.waitForTimeout(2000);
+await page.screenshot({ path: `inspect/after-login-${w}.png`, fullPage: true });
+fs.writeFileSync(`inspect/after-login-${w}.txt`, await page.locator('body').innerText());
+fs.writeFileSync(`inspect/after-login-${w}.html`, await page.content());
+console.log(page.url());
+console.log(await page.locator('body').innerText());
+const links = await page.$$eval('a,button', els => els.map(e => `${e.tagName} ${e.getAttribute('href') ?? ''} | ${e.innerText.trim().replace(/\n/g,' ')} | ${e.getAttribute('aria-label') ?? ''}`));
+console.log(links.join('\n'));
+await browser.close();
