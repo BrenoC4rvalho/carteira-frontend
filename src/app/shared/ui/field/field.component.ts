@@ -9,23 +9,13 @@ import { IconName } from '../icon/icons';
   host: { class: 'contents' },
   template: `
     <label class="field" [class]="'field ' + span()">
-      <span>
-        {{ label() }}
-        @if (required()) {
-          <span class="required-mark" aria-hidden="true">*</span>
-        }
-        @if (optional()) {
-          <small>· Opcional</small>
-        }
-      </span>
-      @if (icon()) {
-        <span class="movement-control">
+      <span>{{ label() }}@if (required()) { <span class="required-mark" aria-hidden="true">*</span> }@if (optional()) { <small>· Opcional</small> }</span>
+      <span [class]="icon() ? 'movement-control' : 'contents'">
+        @if (icon()) {
           <svg [appIcon]="icon()!"></svg>
-          <ng-content />
-        </span>
-      } @else {
+        }
         <ng-content />
-      }
+      </span>
       @if (error()) {
         <small class="form-error" role="alert">{{ error() }}</small>
       }

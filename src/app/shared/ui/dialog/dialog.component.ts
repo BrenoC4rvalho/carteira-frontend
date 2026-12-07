@@ -54,8 +54,9 @@ export class DialogComponent implements AfterViewInit, OnDestroy {
   protected onNativeClose(): void {
     if (this.emitted) return;
     this.emitted = true;
+    const target = this.returnFocus;
     this.closed.emit();
-    this.returnFocus?.focus?.();
+    queueMicrotask(() => target?.focus?.());
   }
 
   ngOnDestroy(): void {
