@@ -56,7 +56,7 @@ interface NavItem {
             <button type="button" class="icon-btn mobile-menu" aria-label="Abrir menu" aria-controls="sidebar" [attr.aria-expanded]="drawer()" (click)="setDrawer(!drawer())">
               <svg appIcon="menu"></svg>
             </button>
-            <button type="button" class="icon-btn collapse" aria-label="Alternar menu lateral" aria-controls="sidebar" [attr.aria-expanded]="!collapsed()" (click)="collapsed.set(!collapsed())">
+            <button type="button" class="icon-btn side-toggle" aria-label="Alternar menu lateral" aria-controls="sidebar" [attr.aria-expanded]="!collapsed()" (click)="collapsed.set(!collapsed())">
               <svg appIcon="sidebar"></svg>
             </button>
             <span class="crumb muted">Financeiro</span><span class="crumb muted">/</span><span>{{ current() }}</span>
