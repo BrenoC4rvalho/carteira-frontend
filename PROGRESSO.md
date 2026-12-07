@@ -11,7 +11,7 @@
 ## Status das specs
 | Spec | Estado |
 | --- | --- |
-| 00 | Em andamento |
+| 00 | Concluída (tag `frontend-spec-00`) |
 | 01–06 | Pendentes |
 | 07 | Aguardando documentação do backend |
 | 08 | Aguardando documentação do backend |
@@ -22,7 +22,7 @@
 | FE-S00-T01 | Bootstrap Angular + Tailwind, build, commit inicial | Concluída (build OK) |
 
 ## Bloqueios
-- Playwright MCP indisponível: Chrome ausente em `/opt/google/chrome/chrome` (requer instalação de sistema). Inspeção do protótipo bloqueada até resolver.
+- Playwright MCP indisponível: Chrome ausente em `/opt/google/chrome/chrome` (`npx playwright install chrome` exige senha sudo). Inspeção do protótipo bloqueada até resolver.
 
 ## Próxima ação
-Rodar `npm run build`, commit FE-S00-T01, resolver acesso ao Playwright MCP.
+Destravar o Playwright MCP e iniciar a Spec 01 (inspeção do protótipo).
