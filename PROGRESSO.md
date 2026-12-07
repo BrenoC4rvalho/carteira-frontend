@@ -24,5 +24,7 @@
 ## Bloqueios
 - Playwright MCP indisponível: Chrome ausente em `/opt/google/chrome/chrome` (`npx playwright install chrome` exige senha sudo). Inspeção do protótipo bloqueada até resolver.
 
+- Protótipo exige login via "Continue with ChatGPT" (OAuth da conta do usuário; não há formulário de e-mail/senha). Inspeção bloqueada até o usuário entrar. Chromium do Playwright disponível; MCP configurado para `chrome` (inexistente).
+
 ## Próxima ação
-Destravar o Playwright MCP e iniciar a Spec 01 (inspeção do protótipo).
+Usuário rodar `node scripts/login.mjs` e entrar; depois iniciar Spec 01 com a sessão salva em `inspect/auth.json`.
