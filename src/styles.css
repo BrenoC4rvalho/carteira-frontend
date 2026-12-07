@@ -182,7 +182,7 @@ select option{background:var(--panel);color:var(--text)}
 .purchase-name,.purchase-amount{display:flex;align-items:center;gap:9px}
 .purchase-name .tile-icon{margin:0;flex:none}
 .purchase-name strong{overflow-wrap:anywhere}
-.purchase-name .badge{margin-block:2px}
+.purchase-name .badge{margin-block:2px;margin-left:.35em}
 .purchase-category,.purchase-date{color:var(--muted);overflow-wrap:anywhere}
 .purchase-category small{display:block;margin-top:3px;font-size:.76rem}
 .purchase-date,.purchase-amount strong{white-space:nowrap;font-variant-numeric:tabular-nums}
