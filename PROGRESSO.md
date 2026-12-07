@@ -15,8 +15,8 @@
 | 02 | Concluída (`frontend-spec-02`) |
 | 03 | Concluída (`frontend-spec-03`) |
 | 04 | Concluída (`frontend-spec-04`) |
-| 05 | Em andamento |
-| 06 | Pendente |
+| 05 | Concluída (`frontend-spec-05`) |
+| 06 | Em andamento |
 | 07 | Aguardando documentação do backend |
 | 08 | Aguardando documentação do backend |
 
@@ -43,15 +43,23 @@
 | FE-S04-T02 | Cadastro, edição de saldo inicial e exclusão protegida de conta | Concluída (e2e) |
 | FE-S04-T03 | Formulário de transferência exclusivo em Contas bancárias e estado < 2 contas | Concluída (e2e) |
 | FE-S04-T04 | Testes E2E e comparação visual de Contas e Transferência | Concluída (10/10 e2e) |
+| FE-S05-T01 | Inventário de rotas, estados e interações (`docs/INSPECAO.md`) | Concluída |
+| FE-S05-T02 | Cartões de crédito, detalhe da fatura, gráfico, filtros, mover compra e pagar fatura | Concluída (e2e) |
+| FE-S05-T03 | Orçamento e metas em Configurações (validação de soma exata 100%) | Concluída (e2e) |
+| FE-S05-T04 | Editor de categorias e subcategorias (1 linha vazia ao final), exportar/importar e membros | Concluída (e2e) |
+| FE-S05-T05 | Visão geral: indicadores, alerta de reajuste, fluxo de caixa 6 meses, metas e próximas despesas | Concluída (e2e) |
+| FE-S05-T06 | Login e cadastro com sessão simulada e validações | Concluída (e2e) |
+| FE-S05-T07 | Edição de perfil pelo menu lateral, botão Sair ao lado de Usuário e suíte E2E da Spec 05 | Concluída (8/8 e2e) |
 
 ## Resultados dos testes
-- `npm run build`: OK.
-- `npx playwright test e2e/transactions.spec.ts` (desktop 1440×900 + mobile 390×844): 10/10 passaram.
-- `npx playwright test e2e/movement-form.spec.ts` (desktop 1440×900 + mobile 390×844): 16/16 passaram.
-- `npx playwright test e2e/accounts.spec.ts` (desktop 1440×900 + mobile 390×844): 10/10 passaram (36/36 acumulado). Comparação visual de Contas bancárias e Nova transferência contra o protótipo validada (`overflowX=0`).
+- `npm run build`: OK (todos os chunks lazy gerados sem warnings).
+- `npx playwright test e2e/transactions.spec.ts` (desktop + mobile): 10/10 passaram.
+- `npx playwright test e2e/movement-form.spec.ts` (desktop + mobile): 16/16 passaram.
+- `npx playwright test e2e/accounts.spec.ts` (desktop + mobile): 10/10 passaram.
+- `npx playwright test e2e/other-screens.spec.ts` (desktop + mobile): 8/8 passaram (44/44 acumulado).
 
 ## Bloqueios / pendências
 - Playwright MCP indisponível (Chrome ausente); inspeção e comparação visual via Playwright library (`scripts/compare.mjs`).
 
 ## Próxima ação
-Spec 05: Demais telas do protótipo (inventário, Cartões e faturas, Configurações/Metas/Subcategorias, Visão geral, Login/Cadastro/Perfil/Sair — FE-S05-T01…T07).
+Spec 06: Validação visual completa (390×844, 1440×900 e 360 px), lint (`ng lint`), testes unitários (`npm test`), matriz E2E completa e fechamento da fase visual (FE-S06-T01…T04).

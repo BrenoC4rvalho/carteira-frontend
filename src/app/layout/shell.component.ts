@@ -1,4 +1,4 @@
-import { Component, DOCUMENT, computed, effect, inject, signal } from '@angular/core';
+import { Component, DOCUMENT, HostListener, OnDestroy, computed, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
@@ -77,7 +77,7 @@ interface NavItem {
     </div>
   `,
 })
-export class ShellComponent {
+export class ShellComponent implements OnDestroy {
   protected readonly session = inject(SessionService);
   protected readonly wallets = inject(WalletStore);
   protected readonly toast = inject(ToastService);
@@ -105,7 +105,7 @@ export class ShellComponent {
     { initialValue: this.router.url },
   );
   protected readonly active = computed(() => {
-    const first = this.url().split('?')[0].split('/')[1] ?? '';
+    const first = this.url().split(/[?#]/)[0].split('/')[1] ?? '';
     return first;
   });
   protected readonly current = computed(
@@ -135,5 +135,16 @@ export class ShellComponent {
   protected changeWallet(id: string): void {
     this.wallets.setActive(id);
     if (this.active() === 'cartoes' && this.url().split('/').length > 2) void this.router.navigateByUrl('/cartoes');
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEsc(): void {
+    if (this.drawer() && !this.doc.querySelector('dialog[open]')) {
+      this.setDrawer(false);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.doc.body.classList.remove('drawer', 'collapsed');
   }
 }
