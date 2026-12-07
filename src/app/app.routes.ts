@@ -24,6 +24,11 @@ export const routes: Routes = [
         title: 'Movimentações · Órbita',
         loadComponent: () => import('./features/transactions/transactions.page').then((m) => m.TransactionsPage),
       },
+      {
+        path: 'contas',
+        title: 'Contas bancárias · Órbita',
+        loadComponent: () => import('./features/accounts/accounts.page').then((m) => m.AccountsPage),
+      },
     ],
   },
   { path: '**', redirectTo: '' },
