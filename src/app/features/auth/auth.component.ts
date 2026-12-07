@@ -54,7 +54,7 @@ export class AuthComponent {
   protected readonly error = signal('');
   protected readonly form = this.fb.group({
     name: [''],
-    email: ['', [Validators.required, Validators.email]],
+    email: [this.register ? '' : this.session.profile().email, [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]],
     confirmation: [''],
   });
@@ -66,8 +66,9 @@ export class AuthComponent {
     if (this.form.controls.email.invalid) return this.fail('Informe um e-mail válido.');
     if (this.form.controls.password.invalid) return this.fail('A senha deve ter ao menos 8 caracteres.');
     if (this.register && v.password !== v.confirmation) return this.fail('As senhas devem ser iguais.');
+    const hash = location.hash.startsWith('#categorias=') ? location.hash : '';
     this.session.enter(this.register ? name : this.session.profile().name, v.email.trim());
-    void this.router.navigateByUrl('/visao-geral');
+    void this.router.navigateByUrl(hash ? '/configuracoes' + hash : '/visao-geral');
   }
 
   private fail(message: string): void {
