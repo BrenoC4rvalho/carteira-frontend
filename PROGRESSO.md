@@ -3,9 +3,9 @@
 ## Ambiente
 - Diretório: `/home/breno/Documents/carteira-front/orbita-financas` (specs em `orbita-financas-frontend-specs/`)
 - Node v24.12.0, npm 11.6.2; Angular CLI 21 (`npx @angular/cli@21 new orbita-financas --routing --style=css --package-manager=npm --skip-git --ssr=false --zoneless --ai-config=none --defaults`). CLI 22 exige Node >= 24.15.
-- Tailwind CSS v4 (`@tailwindcss/postcss`, tokens em `@theme`); CSS de componentes do protótipo migrado para `@layer components` em `src/styles.css`.
-- Inspeção: protótipo acessado com scripts `@playwright/test`/Chromium (`scripts/`); o Playwright MCP está configurado para `chrome` (ausente) e não foi usado. Código-fonte público do protótipo (`app.js`, `styles.css`) lido em `inspect/` (ignorado pelo Git).
-- Ícones: o protótipo usa SVGs inline próprios (sem biblioteca externa); reproduzidos 1:1.
+- Tailwind CSS v4 (`@tailwindcss/postcss`, tokens em `@theme`); CSS base e componentes migrados para `@layer components` em `src/styles.css`.
+- Inspeção e comparação visual: protótipo acessado e comparado lado a lado via scripts `@playwright/test`/Chromium (`scripts/`); o Playwright MCP do ambiente aponta para `/opt/google/chrome/chrome` (ausente) e não foi usado.
+- Ícones: o protótipo usa 34 SVGs inline próprios (`viewBox="0 0 24 24"`, `stroke-width="1.65"`, sem biblioteca externa); reproduzidos 1:1 em `src/app/shared/ui/icon/icons.ts` e `IconDirective`.
 
 ## Status das specs
 | Spec | Estado |
@@ -16,50 +16,51 @@
 | 03 | Concluída (`frontend-spec-03`) |
 | 04 | Concluída (`frontend-spec-04`) |
 | 05 | Concluída (`frontend-spec-05`) |
-| 06 | Em andamento |
+| 06 | Concluída (`frontend-spec-06`) |
 | 07 | Aguardando documentação do backend |
 | 08 | Aguardando documentação do backend |
 
-## Tarefas
+## Tarefas concluídas
 | ID | Descrição | Estado |
 | --- | --- | --- |
-| FE-S00-T01 | Bootstrap Angular + Tailwind, build, commit inicial | Concluída (build OK) |
+| FE-S00-T01 | Bootstrap Angular + Tailwind, build, commit inicial | Concluída |
 | FE-S01-T01 | Inspeção do protótipo (`docs/INSPECAO.md`) | Concluída |
 | FE-S01-T02 | Ícones do protótipo como diretiva SVG | Concluída |
-| FE-S01-T03 | Tokens, shell, rotas e sessão simulada | Concluída (build OK) |
-| FE-S01-T04 | Componentes compartilhados (diálogo, campo, badge, progresso, mês) | Concluída (build OK) |
-| FE-S01-T05 | Modelos, fixtures e `WalletStore` | Concluída (build OK) |
+| FE-S01-T03 | Tokens, shell, rotas e sessão simulada | Concluída |
+| FE-S01-T04 | Componentes compartilhados (diálogo, campo, badge, progresso, mês) | Concluída |
+| FE-S01-T05 | Modelos, fixtures e `WalletStore` | Concluída |
 | FE-S02-T01 | Serviços de período e movimentações (filtros, seleção) | Concluída |
-| FE-S02-T02 | Página: navegação de mês, totais de Entrada/Saída | Concluída (e2e) |
-| FE-S02-T03 | Linha responsiva e agrupamento de fatura | Concluída (e2e) |
-| FE-S02-T04 | Filtros (ativos, limpar, vazio) | Concluída (e2e) |
-| FE-S02-T05 | Seleção e pagamento em lote | Concluída (e2e) |
-| FE-S03-T01 | Diálogo base, confirmação, projeção de campos e centralização | Concluída (build OK) |
-| FE-S03-T02 | Serviço de movimentações (parcelas, recorrência, reajuste, validações) | Concluída (build OK) |
-| FE-S03-T03 | Formulários de Saída (meta obrigatória) e Entrada (meta opcional) | Concluída (e2e) |
-| FE-S03-T04 | Alternância de tipo, categoria/subcategoria, edição e escopo recorrente | Concluída (e2e) |
-| FE-S03-T05 | Testes E2E e comparação visual desktop/mobile dos modais | Concluída (16/16 e2e) |
-| FE-S04-T01 | Página de Contas bancárias com soma dos saldos e cards por conta | Concluída (e2e) |
-| FE-S04-T02 | Cadastro, edição de saldo inicial e exclusão protegida de conta | Concluída (e2e) |
-| FE-S04-T03 | Formulário de transferência exclusivo em Contas bancárias e estado < 2 contas | Concluída (e2e) |
-| FE-S04-T04 | Testes E2E e comparação visual de Contas e Transferência | Concluída (10/10 e2e) |
-| FE-S05-T01 | Inventário de rotas, estados e interações (`docs/INSPECAO.md`) | Concluída |
-| FE-S05-T02 | Cartões de crédito, detalhe da fatura, gráfico, filtros, mover compra e pagar fatura | Concluída (e2e) |
-| FE-S05-T03 | Orçamento e metas em Configurações (validação de soma exata 100%) | Concluída (e2e) |
-| FE-S05-T04 | Editor de categorias e subcategorias (1 linha vazia ao final), exportar/importar e membros | Concluída (e2e) |
-| FE-S05-T05 | Visão geral: indicadores, alerta de reajuste, fluxo de caixa 6 meses, metas e próximas despesas | Concluída (e2e) |
-| FE-S05-T06 | Login e cadastro com sessão simulada e validações | Concluída (e2e) |
-| FE-S05-T07 | Edição de perfil pelo menu lateral, botão Sair ao lado de Usuário e suíte E2E da Spec 05 | Concluída (8/8 e2e) |
+| FE-S02-T02 | Página Movimentações: navegação de mês, totais de Entrada/Saída | Concluída |
+| FE-S02-T03 | Linha responsiva e agrupamento de fatura | Concluída |
+| FE-S02-T04 | Filtros (ativos, limpar, vazio) | Concluída |
+| FE-S02-T05 | Seleção e pagamento em lote | Concluída |
+| FE-S03-T01 | Diálogo base, confirmação, projeção de campos e centralização | Concluída |
+| FE-S03-T02 | Serviço de movimentações (parcelas, recorrência, reajuste, validações) | Concluída |
+| FE-S03-T03 | Formulários de Saída (meta obrigatória) e Entrada (meta opcional) | Concluída |
+| FE-S03-T04 | Alternância de tipo, categoria/subcategoria, edição e escopo recorrente | Concluída |
+| FE-S03-T05 | Testes E2E e comparação visual desktop/mobile dos modais | Concluída |
+| FE-S04-T01 | Página de Contas bancárias com soma dos saldos e cards por conta | Concluída |
+| FE-S04-T02 | Cadastro, edição de saldo inicial e exclusão protegida de conta | Concluída |
+| FE-S04-T03 | Formulário de transferência exclusivo em Contas bancárias e estado `< 2` contas | Concluída |
+| FE-S04-T04 | Testes E2E e comparação visual de Contas e Transferência | Concluída |
+| FE-S05-T01 | Inventário completo de rotas, estados e interações (`docs/INSPECAO.md`) | Concluída |
+| FE-S05-T02 | Cartões de crédito, detalhe da fatura, gráfico, filtros, mover compra e pagar fatura | Concluída |
+| FE-S05-T03 | Orçamento e metas em Configurações (regra de soma exata 100%) | Concluída |
+| FE-S05-T04 | Editor de categorias e subcategorias (1 linha vazia ao final), exportar/importar e membros | Concluída |
+| FE-S05-T05 | Visão geral: indicadores, alerta de reajuste, fluxo de caixa 6 meses, metas e próximas despesas | Concluída |
+| FE-S05-T06 | Login e cadastro com sessão simulada e pré-preenchimento de e-mail | Concluída |
+| FE-S05-T07 | Edição de perfil pelo menu lateral, botão Sair ao lado de Usuário e suíte E2E da Spec 05 | Concluída |
+| FE-S06-T01 | Suíte Playwright para matriz mínima, largura 360 px, teclado e fluxos complementares | Concluída |
+| FE-S06-T02 | Comparação visual Protótipo × Angular em 1440×900, 390×844 e 360 px (`docs/VALIDACAO-VISUAL.md`) | Concluída |
+| FE-S06-T03 | Ajuste fino de espaçamento de badge em compras parceladas da fatura | Concluída |
+| FE-S06-T04 | Configuração de ESLint, testes unitários Vitest, build e validação E2E final | Concluída |
 
-## Resultados dos testes
-- `npm run build`: OK (todos os chunks lazy gerados sem warnings).
-- `npx playwright test e2e/transactions.spec.ts` (desktop + mobile): 10/10 passaram.
-- `npx playwright test e2e/movement-form.spec.ts` (desktop + mobile): 16/16 passaram.
-- `npx playwright test e2e/accounts.spec.ts` (desktop + mobile): 10/10 passaram.
-- `npx playwright test e2e/other-screens.spec.ts` (desktop + mobile): 8/8 passaram (44/44 acumulado).
+## Resultados finais dos testes
+- `npm run lint` (`eslint src e2e`): 0 erros, 0 avisos.
+- `npm test` (`ng test --watch=false`): 2 arquivos, 5/5 testes unitários passando.
+- `npm run build` (`ng build`): bundle de produção gerado com lazy chunks sem erros ou avisos.
+- `npm run e2e` (`playwright test` em `desktop` 1440×900 e `mobile` 390×844, incluindo checagem em 360 px): 52/52 testes E2E passando.
 
-## Bloqueios / pendências
-- Playwright MCP indisponível (Chrome ausente); inspeção e comparação visual via Playwright library (`scripts/compare.mjs`).
-
-## Próxima ação
-Spec 06: Validação visual completa (390×844, 1440×900 e 360 px), lint (`ng lint`), testes unitários (`npm test`), matriz E2E completa e fechamento da fase visual (FE-S06-T01…T04).
+## Pendências / Próxima ação
+- Fase visual (Specs 00 a 06) concluída e tagueada (`frontend-spec-00` a `frontend-spec-06`).
+- Specs 07 e 08 permanecem em `Aguardando documentação do backend`: iniciar somente quando o usuário enviar a documentação da API e autorizar a fase de integração.
