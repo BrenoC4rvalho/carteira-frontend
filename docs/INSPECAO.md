@@ -14,6 +14,18 @@ Ferramenta: scripts `@playwright/test` com Chromium (`scripts/*.mjs`). O Playwri
 | Configurações | Metas (soma 100%), categorias (editor com subcategorias), membros, export/import por link, excluir carteira |
 | Meu perfil | Nome e e-mail; botão de sair ao lado do item do usuário no menu |
 
+## Inventário de rotas Angular e tarefas da Spec 05 (FE-S05-T01)
+| Rota Angular | Tela de referência | Tarefa | Estados e interações |
+| --- | --- | --- | --- |
+| `/visao-geral` | Visão geral | FE-S05-T05 | 4 indicadores, alerta de reajuste, gráfico 6 meses clicável, metas com destaque de excesso, faturas abertas, próximas despesas, troca de mês/carteira |
+| `/movimentacoes` | Movimentações | Spec 02/03 | Extrato mensal, totais, filtros, seleção em lote, modais de Saída/Entrada |
+| `/cartoes` | Cartões de crédito | FE-S05-T02 | Grid de cartões, fatura aberta, limite usado/disponível, fechamento/vencimento, pagar fatura, estado vazio |
+| `/cartoes/:id` | Detalhe da fatura | FE-S05-T02 | Navegação de mês da fatura, alternância Resumo/Gráfico, editar cartão (Admin), pagar fatura, busca e filtros de compras, mover compra entre faturas |
+| `/contas` | Contas bancárias | Spec 04 | Soma total, cards por conta, criar/editar/excluir conta, modal exclusivo de transferência |
+| `/configuracoes` | Gestão da carteira | FE-S05-T03, FE-S05-T04 | Metas de orçamento (soma exata 100%), editor de categorias/subcategorias (1 linha vazia ao final), exportar/importar via link `#categorias=`, membros, modo leitura para Membro, excluir carteira |
+| `/login`, `/cadastro` | Entrar / Criar conta | FE-S05-T06 | Sessão simulada, validações de nome, e-mail, senha mínima de 8 caracteres e confirmação |
+| `/perfil` | Meu perfil + Sair | FE-S05-T07 | Edição de nome/e-mail refletida no menu lateral e nos membros; botão Sair ao lado de Editar perfil limpa sessão e redireciona a `/login` |
+
 ## Larguras e quebras
 - < 560 px: 1 coluna, FAB "+" para nova movimentação, menu em gaveta (< 820 px).
 - >= 560 px: formulários em 2 colunas, migalhas visíveis.
