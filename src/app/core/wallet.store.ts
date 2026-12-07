@@ -36,12 +36,13 @@ export class WalletStore {
 
   /** Persiste e notifica leitores depois de mutar a carteira ativa. */
   commit(): void {
+    const next = structuredClone(this.state());
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state()));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
       /* armazenamento indisponivel */
     }
-    this.state.update((s) => ({ ...s }));
+    this.state.set(next);
   }
 
   setActive(id: string): void {
