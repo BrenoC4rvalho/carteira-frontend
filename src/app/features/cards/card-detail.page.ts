@@ -7,6 +7,7 @@ import { BrDatePipe, MoneyPipe } from '../../shared/ui/money.pipe';
 import { PeriodService } from '../../core/period.service';
 import { CardPurchase } from '../../core/models';
 import { MONTH_NAMES, money, nameMonth, shiftMonth } from '../../core/format';
+import { WalletStore } from '../../core/wallet.store';
 import { CardsService, PurchaseFilters } from './cards.service';
 import {
   CardPaymentDialogComponent,
@@ -37,6 +38,7 @@ const CHART_MONTHS = 6;
     @if (card(); as c) {
       @let b = bill()!;
       @let used = service.creditUsed(c);
+      @let available = service.availableLimit(c);
       <div class="page-head card-detail-heading">
         <div class="card-detail-name">
           <a class="icon-btn" routerLink="/cartoes" aria-label="Voltar para cartões" title="Voltar para cartões">
@@ -45,13 +47,13 @@ const CHART_MONTHS = 6;
           <div>
             <h1>{{ c.name }}</h1>
             <div class="card-detail-meta">
-              <p class="subtitle">{{ c.brand }} · Final {{ c.digits }}</p>
+              <p class="subtitle">{{ c.digits ? c.brand + ' · Final ' + c.digits : c.brand }}</p>
               <app-badge [text]="b.label" [kind]="b.label === 'Paga' ? 'paid' : b.paid ? 'pending' : ''" />
             </div>
           </div>
         </div>
         <div class="buttons">
-          @if (service.isAdmin()) {
+          @if (service.canEditCard()) {
             <button type="button" class="icon-btn" aria-label="Editar cartão" title="Editar cartão" (click)="editingCard.set(true)">
               <svg appIcon="pencil"></svg>
             </button>
@@ -135,9 +137,9 @@ const CHART_MONTHS = 6;
           <div class="card-data">
             <span>Limite total {{ c.limit | money }}</span>
             <span>Usado {{ used | money }}</span>
-            <span>Disponível {{ c.limit - used | money }}</span>
+            <span>Disponível {{ available | money }}</span>
           </div>
-          <app-progress [value]="(used / c.limit) * 100" />
+          <app-progress [value]="c.limit > 0 ? (used / c.limit) * 100 : 0" />
         }
       </section>
 
@@ -244,6 +246,7 @@ const CHART_MONTHS = 6;
 })
 export class CardDetailPage implements OnInit {
   protected readonly service = inject(CardsService);
+  private readonly store = inject(WalletStore);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly period = inject(PeriodService);
@@ -294,7 +297,7 @@ export class CardDetailPage implements OnInit {
 
   constructor() {
     effect(() => {
-      if (this.cardId() && !this.card()) {
+      if (!this.store.loading() && this.cardId() && !this.card()) {
         void this.router.navigateByUrl('/cartoes');
       }
     });
@@ -309,6 +312,7 @@ export class CardDetailPage implements OnInit {
       this.chartStart.set(shiftMonth(m, -4));
       this.query.set('');
       this.filters.set({});
+      if (id) void this.service.ensureInvoiceLoaded(id, m);
     });
   }
 
@@ -321,6 +325,8 @@ export class CardDetailPage implements OnInit {
     if (month < this.chartStart()) this.chartStart.set(month);
     const last = shiftMonth(this.chartStart(), CHART_MONTHS - 1);
     if (month > last) this.chartStart.set(shiftMonth(month, 1 - CHART_MONTHS));
+    const id = this.cardId();
+    if (id) void this.service.ensureInvoiceLoaded(id, month);
   }
 
   @HostListener('document:click', ['$event'])

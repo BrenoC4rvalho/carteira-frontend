@@ -1,17 +1,19 @@
 import { Component, ElementRef, HostListener, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { DemoModeService } from '../../core/demo-mode.service';
+import { MACROS, initials, sum } from '../../core/format';
+import { ToastService } from '../../core/toast.service';
+import { ConfirmDialogComponent } from '../../shared/ui/confirm/confirm-dialog.component';
 import { IconDirective } from '../../shared/ui/icon/icon.directive';
 import { BadgeComponent } from '../../shared/ui/misc/misc.components';
-import { ConfirmDialogComponent } from '../../shared/ui/confirm/confirm-dialog.component';
-import { ToastService } from '../../core/toast.service';
-import { MACROS, initials, sum } from '../../core/format';
-import { SettingsService } from './settings.service';
 import { CategoryDialogComponent } from './category-dialog.component';
 import {
   ExportCategoriesDialogComponent,
   ImportCategoriesDialogComponent,
   MemberDialogComponent,
+  WalletNameDialogComponent,
 } from './settings-dialogs.component';
+import { SettingsService } from './settings.service';
 
 @Component({
   selector: 'app-settings-page',
@@ -23,13 +25,26 @@ import {
     MemberDialogComponent,
     ExportCategoriesDialogComponent,
     ImportCategoriesDialogComponent,
+    WalletNameDialogComponent,
   ],
   template: `
     <div class="page-head wallet-settings-head">
       <h1>Gestão da carteira</h1>
-      @if (service.isAdmin()) {
-        <button type="button" class="btn danger" (click)="openDeleteWallet()">Excluir carteira</button>
-      }
+      <div class="buttons">
+        @if (!demo.isDemo()) {
+          <button type="button" class="btn" (click)="walletNameModal.set('create')">
+            <svg appIcon="plus"></svg>Nova carteira
+          </button>
+          @if (service.isAdmin()) {
+            <button type="button" class="btn" (click)="walletNameModal.set('rename')">
+              <svg appIcon="pencil"></svg>Renomear carteira
+            </button>
+          }
+        }
+        @if (service.isAdmin()) {
+          <button type="button" class="btn danger" (click)="openDeleteWallet()">Excluir carteira</button>
+        }
+      </div>
       <p class="subtitle">
         {{ service.wallet().name }} · {{ service.isAdmin() ? 'Admin da carteira' : 'Permissões de membro' }}
       </p>
@@ -75,7 +90,7 @@ import {
           </div>
           <div class="buttons goal-actions">
             @if (service.isAdmin()) {
-              <button class="primary" type="submit" [disabled]="!goalsValid()">Salvar metas</button>
+              <button class="primary" type="submit" [disabled]="!goalsValid() || savingGoals()">Salvar metas</button>
             } @else {
               <app-badge text="Somente leitura" />
             }
@@ -176,10 +191,17 @@ import {
     @if (importLink() !== null) {
       <app-import-categories-dialog [initialLink]="importLink()!" (closed)="importLink.set(null)" />
     }
+    @if (walletNameModal(); as mode) {
+      <app-wallet-name-dialog [mode]="mode" (closed)="walletNameModal.set(null)" />
+    }
     @if (deletingWallet()) {
       <app-confirm-dialog
         title="Excluir carteira"
-        [description]="'Isso exclui as contas, as categorias e as movimentações de ' + service.wallet().name + ' da demonstração.'"
+        [description]="
+          demo.isDemo()
+            ? 'Isso exclui as contas, as categorias e as movimentações de ' + service.wallet().name + ' da demonstração.'
+            : 'Esta ação arquiva a carteira ' + service.wallet().name + ' na API (o histórico permanece preservado).'
+        "
         [error]="deleteWalletError()"
         (confirmed)="confirmDeleteWallet()"
         (closed)="deletingWallet.set(false)"
@@ -189,6 +211,7 @@ import {
 })
 export class SettingsPage implements OnInit {
   protected readonly service = inject(SettingsService);
+  protected readonly demo = inject(DemoModeService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -197,9 +220,11 @@ export class SettingsPage implements OnInit {
   protected readonly goalDraft = signal<number[]>([45, 15, 10, 10, 5, 15]);
   protected readonly goalDirty = signal(false);
   protected readonly goalError = signal('');
+  protected readonly savingGoals = signal(false);
 
   protected readonly categoryModal = signal<{ open: true; id?: string } | null>(null);
   protected readonly memberModal = signal<{ open: true; id?: string } | null>(null);
+  protected readonly walletNameModal = signal<'create' | 'rename' | null>(null);
   protected readonly exportOpen = signal(false);
   protected readonly importLink = signal<string | null>(null);
   protected readonly deletingWallet = signal(false);
@@ -241,12 +266,17 @@ export class SettingsPage implements OnInit {
     this.goalError.set('');
   }
 
-  protected submitGoals(event: Event): void {
+  protected async submitGoals(event: Event): Promise<void> {
     event.preventDefault();
-    const res = this.service.saveGoals(this.goalDraft());
-    if (!res.ok) return void this.goalError.set(res.error);
-    this.goalDirty.set(false);
-    this.toast.notify(res.message);
+    this.savingGoals.set(true);
+    try {
+      const res = await this.service.saveGoals(this.goalDraft());
+      if (!res.ok) return void this.goalError.set(res.error);
+      this.goalDirty.set(false);
+      this.toast.notify(res.message);
+    } finally {
+      this.savingGoals.set(false);
+    }
   }
 
   protected openDeleteWallet(): void {
@@ -254,8 +284,8 @@ export class SettingsPage implements OnInit {
     this.deletingWallet.set(true);
   }
 
-  protected confirmDeleteWallet(): void {
-    const res = this.service.deleteActiveWallet();
+  protected async confirmDeleteWallet(): Promise<void> {
+    const res = await this.service.deleteActiveWallet();
     if (!res.ok) return void this.deleteWalletError.set(res.error);
     this.deletingWallet.set(false);
     this.toast.notify(res.message);

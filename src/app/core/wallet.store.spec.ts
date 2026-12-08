@@ -57,15 +57,15 @@ describe('Domínio simulado (WalletStore, Contas e Configurações)', () => {
     });
     expect(same.ok).toBe(false);
 
-    const badGoals = settings.saveGoals([50, 15, 10, 10, 5, 15]);
+    const badGoals = await settings.saveGoals([50, 15, 10, 10, 5, 15]);
     expect(badGoals.ok).toBe(false);
 
-    const okGoals = settings.saveGoals([40, 20, 10, 10, 5, 15]);
+    const okGoals = await settings.saveGoals([40, 20, 10, 10, 5, 15]);
     expect(okGoals.ok).toBe(true);
   });
 
-  it('ignora subcategorias vazias ao salvar categoria', () => {
-    const res = settings.saveCategory(
+  it('ignora subcategorias vazias ao salvar categoria', async () => {
+    const res = await settings.saveCategory(
       { name: 'Pets', subs: ['Ração', '  ', 'Veterinário', ''] },
     );
     expect(res.ok).toBe(true);

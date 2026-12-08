@@ -8,13 +8,14 @@ import { SettingsService } from './settings.service';
 
 interface SubRow {
   id: number;
+  subId?: string;
   value: string;
 }
 
 let subSeq = 0;
 
 /**
- * Editor de categoria e subcategorias (Spec 05):
+ * Editor de categoria e subcategorias (Spec 05 / Spec 08):
  * - Cada subcategoria existente aparece em um input editavel com botao de lixeira acessivel.
  * - Sempre mantem exatamente um input vazio ao final para adicao.
  * - Ao preencher o ultimo input, ele vira linha editavel e um novo input vazio surge ao final.
@@ -37,7 +38,7 @@ let subSeq = 0;
               <div class="subcategory-row">
                 <input
                   name="sub"
-                  maxlength="500"
+                  maxlength="100"
                   placeholder="Adicionar subcategoria"
                   [attr.aria-label]="row.value.trim() ? 'Nome da subcategoria' : 'Nova subcategoria'"
                   [value]="row.value"
@@ -63,7 +64,7 @@ let subSeq = 0;
         <p class="form-error" role="alert">{{ error() }}</p>
         <div class="dialog-foot">
           <button type="button" class="btn" (click)="dlg.close()">Cancelar</button>
-          <button type="submit" class="primary">Salvar categoria</button>
+          <button type="submit" class="primary" [disabled]="busy()">Salvar categoria</button>
         </div>
       </form>
     </app-dialog>
@@ -79,6 +80,7 @@ export class CategoryDialogComponent implements OnInit {
   readonly closed = output<void>();
 
   protected readonly error = signal('');
+  protected readonly busy = signal(false);
   protected readonly rows = signal<SubRow[]>([]);
   protected readonly existing = computed(() => {
     const id = this.categoryId();
@@ -92,7 +94,9 @@ export class CategoryDialogComponent implements OnInit {
   ngOnInit(): void {
     const item = this.existing();
     this.form.reset({ name: item?.name ?? '' });
-    const initial = (item?.subs ?? []).map((value) => ({ id: ++subSeq, value }));
+    const initial: SubRow[] = item?.subItems
+      ? item.subItems.map((sub) => ({ id: ++subSeq, subId: sub.id, value: sub.name }))
+      : (item?.subs ?? []).map((value) => ({ id: ++subSeq, value }));
     initial.push({ id: ++subSeq, value: '' });
     this.rows.set(initial);
   }
@@ -140,17 +144,23 @@ export class CategoryDialogComponent implements OnInit {
     });
   }
 
-  protected submit(dlg: DialogComponent): void {
+  protected async submit(dlg: DialogComponent): Promise<void> {
     this.error.set('');
-    const res = this.service.saveCategory(
-      {
-        name: this.form.getRawValue().name,
-        subs: this.rows().map((r) => r.value),
-      },
-      this.existing()?.id,
-    );
-    if (!res.ok) return void this.error.set(res.error);
-    dlg.close();
-    this.toast.notify(res.message);
+    this.busy.set(true);
+    try {
+      const res = await this.service.saveCategory(
+        {
+          name: this.form.getRawValue().name,
+          subs: this.rows().map((r) => r.value),
+          subEdits: this.rows().map((r) => ({ subId: r.subId, value: r.value })),
+        },
+        this.existing()?.id,
+      );
+      if (!res.ok) return void this.error.set(res.error);
+      dlg.close();
+      this.toast.notify(res.message);
+    } finally {
+      this.busy.set(false);
+    }
   }
 }

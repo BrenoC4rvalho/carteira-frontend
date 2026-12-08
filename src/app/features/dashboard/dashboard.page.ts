@@ -1,13 +1,15 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { GOAL_CODES, decimalToCents } from '../../core/api-mappers';
+import { DemoModeService } from '../../core/demo-mode.service';
+import { MACROS, MONTH_NAMES, money, nameMonth, shiftMonth, sum } from '../../core/format';
+import { PeriodService } from '../../core/period.service';
+import { UiRequests } from '../../core/ui-requests.service';
+import { WalletStore } from '../../core/wallet.store';
 import { IconDirective } from '../../shared/ui/icon/icon.directive';
 import { MonthSelectComponent, ProgressComponent, TileIconComponent } from '../../shared/ui/misc/misc.components';
 import { StatCardComponent } from '../../shared/ui/misc/stat-card.component';
 import { BrDatePipe, MoneyPipe } from '../../shared/ui/money.pipe';
-import { WalletStore } from '../../core/wallet.store';
-import { PeriodService } from '../../core/period.service';
-import { UiRequests } from '../../core/ui-requests.service';
-import { DEMO_DATE, MACROS, MONTH_NAMES, money, nameMonth, shiftMonth, sum } from '../../core/format';
 
 const tickFormatter = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
 const formatTick = (cents: number): string =>
@@ -36,7 +38,7 @@ const formatTick = (cents: number): string =>
         <p class="subtitle">Acompanhe o que entra, o que sai e como estão suas metas.</p>
       </div>
       <div class="buttons">
-        <app-month-select [value]="period.period()" (changed)="period.period.set($event)" />
+        <app-month-select [value]="period.period()" (changed)="period.setPeriod($event)" />
         <button type="button" class="primary desktop-new" (click)="requests.openMovement()">
           <svg appIcon="plus"></svg>Nova movimentação
         </button>
@@ -118,7 +120,7 @@ const formatTick = (cents: number): string =>
                   <i style="--swatch:#ff782c" [style.--bar]="c.inPct + '%'"></i>
                   <i style="--swatch:#626476" [style.--bar]="c.outPct + '%'"></i>
                 </div>
-                <button type="button" [attr.aria-label]="c.label" (click)="period.period.set(c.month)">
+                <button type="button" [attr.aria-label]="c.label" (click)="period.setPeriod(c.month)">
                   {{ c.short }}
                 </button>
               </div>
@@ -208,6 +210,7 @@ const formatTick = (cents: number): string =>
 })
 export class DashboardPage {
   private readonly store = inject(WalletStore);
+  private readonly demo = inject(DemoModeService);
   protected readonly period = inject(PeriodService);
   protected readonly requests = inject(UiRequests);
 
@@ -216,6 +219,9 @@ export class DashboardPage {
   protected readonly stats = computed(() => this.store.summary(this.period.period()));
 
   protected readonly alerts = computed(() => {
+    if (!this.demo.isDemo()) {
+      return this.wallet().alerts ?? [];
+    }
     const nextMonth = shiftMonth(this.period.period(), 1);
     const matches = this.wallet().tx.filter(
       (r) => r.raiseDate?.startsWith(nextMonth) && r.due < r.raiseDate,
@@ -253,6 +259,31 @@ export class DashboardPage {
     const p = this.period.period();
     const st = this.stats();
     const w = this.wallet();
+
+    if (!this.demo.isDemo()) {
+      const ov = this.store.monthlyOverview(p);
+      if (ov) {
+        const incoming = decimalToCents(ov.plannedIncome);
+        return MACROS.map((name, index) => {
+          const code = GOAL_CODES[index];
+          const g = ov.goals.find((item) => item.code === code);
+          const totalSpend = g
+            ? decimalToCents(g.confirmedSpending) + decimalToCents(g.projectedAdditional)
+            : 0;
+          const target = g ? Math.round(Number(g.percentage)) : w.goals[index];
+          const actual = incoming ? Math.round((totalSpend / incoming) * 1000) / 10 : null;
+          const over = actual === null ? totalSpend > 0 : actual > target;
+          return {
+            name,
+            target,
+            over,
+            actualLabel: actual === null ? '—' : actual.toLocaleString('pt-BR') + '%',
+            progress: actual ?? (over ? 100 : 0),
+          };
+        });
+      }
+    }
+
     return MACROS.map((name, index) => {
       const txSpend = sum(st.rows.filter((r) => r.type === 'out' && r.goal === index).map((r) => r.amount));
       const cardSpend = sum(
@@ -277,15 +308,16 @@ export class DashboardPage {
   protected readonly cardBills = computed(() => {
     const p = this.period.period();
     return this.wallet().cards.map((card) => {
-      const bill = this.store.invoice(card, p);
+      const bill = this.store.invoiceForDueMonth(card, p);
       return { id: card.id, name: card.name, due: bill.due, open: bill.open, label: bill.label };
     });
   });
 
-  protected readonly upcoming = computed(() =>
-    this.stats()
-      .rows.filter((r) => r.type === 'out' && !r.paidAt && r.due >= DEMO_DATE)
+  protected readonly upcoming = computed(() => {
+    const refDate = this.period.defaultDate();
+    return this.stats()
+      .rows.filter((r) => r.type === 'out' && !r.paidAt && r.due >= refDate)
       .sort((a, b) => a.due.localeCompare(b.due))
-      .slice(0, 3),
-  );
+      .slice(0, 3);
+  });
 }

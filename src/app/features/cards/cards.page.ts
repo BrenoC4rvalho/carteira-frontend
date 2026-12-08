@@ -26,7 +26,7 @@ import { CardPaymentDialogComponent } from './card-dialogs.component';
         <p class="subtitle">Consulte faturas, limites e vencimentos por cartão.</p>
       </div>
       <div class="buttons">
-        <app-month-select [value]="period.period()" (changed)="period.period.set($event)" />
+        <app-month-select [value]="period.period()" (changed)="period.setPeriod($event)" />
       </div>
     </div>
 
@@ -34,19 +34,20 @@ import { CardPaymentDialogComponent } from './card-dialogs.component';
       @for (card of service.cards(); track card.id) {
         @let bill = service.invoice(card, period.period());
         @let used = service.creditUsed(card);
+        @let available = service.availableLimit(card);
         <article class="card credit-card" [attr.data-card]="card.id">
           <div class="card-face">
             <app-tile-icon icon="card" tone="warm" />
-            <app-badge [text]="card.brand + ' · •• ' + card.digits" />
+            <app-badge [text]="card.digits ? card.brand + ' · •• ' + card.digits : card.brand" />
           </div>
           <h2>{{ card.name }}</h2>
           <p class="subtitle">Fatura atual em aberto</p>
           <p class="big money" [attr.data-testid]="'card-open-' + card.id">{{ bill.open | money }}</p>
           <div class="card-data">
             <span>Utilizado {{ used | money }}</span>
-            <span>Disponível {{ card.limit - used | money }}</span>
+            <span>Disponível {{ available | money }}</span>
           </div>
-          <app-progress [value]="(used / card.limit) * 100" />
+          <app-progress [value]="card.limit > 0 ? (used / card.limit) * 100 : 0" />
           <div class="card-data">
             <span>Fechamento dia {{ card.closing }}</span>
             <span>Vencimento dia {{ card.due }}</span>
