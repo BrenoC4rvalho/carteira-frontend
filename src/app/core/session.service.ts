@@ -177,7 +177,9 @@ export class SessionService {
     this.wallets.clearRemote();
     this.state.update((s) => ({ ...s, signedOut: true }));
     this.bootstrapped = true;
-    if (!this.router.url.startsWith('/login') && !this.router.url.startsWith('/cadastro')) {
+    if (this.bootstrapPromise) return;
+    const path = globalThis.location?.pathname ?? this.router.url;
+    if (!path.startsWith('/login') && !path.startsWith('/cadastro')) {
       void this.router.navigateByUrl('/login');
     }
   }

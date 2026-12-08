@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { translateApiError } from '../../core/api-mappers';
 import { DemoModeService } from '../../core/demo-mode.service';
 import { SessionService } from '../../core/session.service';
@@ -75,7 +75,7 @@ export class AuthComponent {
   protected readonly demo = inject(DemoModeService);
   private readonly router = inject(Router);
 
-  protected readonly register = inject(Router).url.split('?')[0].startsWith('/cadastro');
+  protected readonly register = inject(ActivatedRoute).snapshot.routeConfig?.path === 'cadastro';
   protected readonly error = signal('');
   protected readonly busy = signal(false);
   protected readonly form = this.fb.group({

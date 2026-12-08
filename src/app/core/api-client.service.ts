@@ -68,7 +68,8 @@ export class ApiClient {
     if (typeof document === 'undefined') return undefined;
     const raw = document.cookie
       .split('; ')
-      .find((part) => part.startsWith('XSRF-TOKEN='))
+      .filter((part) => part.startsWith('XSRF-TOKEN='))
+      .at(-1)
       ?.slice('XSRF-TOKEN='.length);
     return raw ? decodeURIComponent(raw) : undefined;
   }

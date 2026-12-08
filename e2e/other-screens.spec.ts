@@ -138,7 +138,7 @@ test.describe('Demais telas e Autenticação (Spec 05)', () => {
   });
 
   test('Cadastro, login, edição de perfil pelo menu e Sair funcionam com sessão simulada', async ({ page }) => {
-    await page.goto('/cadastro');
+    await page.goto('/cadastro?demo=1');
     await expect(page.getByRole('heading', { name: 'Criar conta' })).toBeVisible();
     await page.getByLabel('Nome completo').fill('Marina Souza');
     await page.getByLabel('E-mail').fill('marina@orbita.dev');

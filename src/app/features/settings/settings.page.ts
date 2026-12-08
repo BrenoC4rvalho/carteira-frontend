@@ -32,14 +32,21 @@ import { SettingsService } from './settings.service';
       <h1>Gestão da carteira</h1>
       <div class="buttons">
         @if (!demo.isDemo()) {
-          <button type="button" class="btn" (click)="walletNameModal.set('create')">
-            <svg appIcon="plus"></svg>Nova carteira
-          </button>
-          @if (service.isAdmin()) {
-            <button type="button" class="btn" (click)="walletNameModal.set('rename')">
-              <svg appIcon="pencil"></svg>Renomear carteira
-            </button>
-          }
+          <details class="action-dropdown" #walletMenu>
+            <summary class="icon-btn" aria-label="Opções da carteira" title="Opções da carteira">
+              <svg appIcon="dots"></svg>
+            </summary>
+            <div class="action-menu">
+              <button type="button" class="mini" (click)="walletMenu.open = false; walletNameModal.set('create')">
+                <svg appIcon="plus"></svg>Nova carteira
+              </button>
+              @if (service.isAdmin()) {
+                <button type="button" class="mini" (click)="walletMenu.open = false; walletNameModal.set('rename')">
+                  <svg appIcon="pencil"></svg>Renomear carteira
+                </button>
+              }
+            </div>
+          </details>
         }
         @if (service.isAdmin()) {
           <button type="button" class="btn danger" (click)="openDeleteWallet()">Excluir carteira</button>
