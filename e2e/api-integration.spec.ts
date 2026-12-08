@@ -164,7 +164,11 @@ test.describe('Integração Real com Carteira API (Specs 07 e 08)', () => {
     await page.goto('/movimentacoes');
     await expect(page.getByRole('heading', { name: 'Movimentações' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Editar Transferência' }).first().click();
+    // Estorna a transferência entre contas ativas (a outra tem origem arquivada e exige reativação).
+    await page
+      .locator('.tx', { hasText: 'Nubank Principal → Reserva Real' })
+      .getByRole('button', { name: 'Editar Transferência' })
+      .click();
     await expect(page).toHaveURL(/\/contas$/);
     const revDlg = page.getByRole('dialog', { name: 'Detalhes da transferência' });
     await expect(revDlg).toBeVisible();

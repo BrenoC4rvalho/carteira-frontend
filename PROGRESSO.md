@@ -1,11 +1,10 @@
 # PROGRESSO — Órbita Finanças (frontend)
 
 ## Ambiente
-- Diretório: `/home/breno/Documents/carteira-front/orbita-financas` (specs em `orbita-financas-frontend-specs/`)
-- Node v24.12.0, npm 11.6.2; Angular CLI 21 (`npx @angular/cli@21 new orbita-financas --routing --style=css --package-manager=npm --skip-git --ssr=false --zoneless --ai-config=none --defaults`). CLI 22 exige Node >= 24.15.
+- Diretório: `/home/breno/Documents/orbita/frontend` (specs em `orbita-financas-frontend-specs/`, contrato da API em `docs/api/`)
+- Node v24.12.0, npm 11.6.2; Angular CLI 21 (`@angular/cli` 21.0.5, standalone + signals + zoneless).
 - Tailwind CSS v4 (`@tailwindcss/postcss`, tokens em `@theme`); CSS base e componentes migrados para `@layer components` em `src/styles.css`.
-- Inspeção e comparação visual: protótipo acessado e comparado lado a lado via scripts `@playwright/test`/Chromium (`scripts/`); o Playwright MCP do ambiente aponta para `/opt/google/chrome/chrome` (ausente) e não foi usado.
-- Ícones: o protótipo usa 34 SVGs inline próprios (`viewBox="0 0 24 24"`, `stroke-width="1.65"`, sem biblioteca externa); reproduzidos 1:1 em `src/app/shared/ui/icon/icons.ts` e `IconDirective`.
+- Backend local: Carteira API `0.1.0` em `http://127.0.0.1:8080` (`/actuator/health/readiness` = `200 {"status":"UP"}`), acessada same-origin via `proxy.conf.json` (`/api/v1/**`).
 
 ## Status das specs
 | Spec | Estado |
@@ -18,7 +17,7 @@
 | 05 | Concluída (`frontend-spec-05`) |
 | 06 | Concluída (`frontend-spec-06`) |
 | 07 | Concluída (`frontend-spec-07`) |
-| 08 | Em andamento |
+| 08 | Concluída (`frontend-spec-08`) |
 
 ## Tarefas concluídas
 | ID | Descrição | Estado |
@@ -63,16 +62,24 @@
 | FE-S08-T04 | Contas bancárias (abertura, renomeação, arquivamento saldo zero) e Transferências (criação e estorno) | Concluída |
 | FE-S08-T05 | Cartões/faturas, Configurações (carteiras, metas, categorias/subcategorias, export/import, membros) e Visão geral | Concluída |
 | FE-S08-T06 | Suíte Playwright `desktop` e `mobile` contra o backend real (`56/56` E2E) e atualização de `PENDENCIAS-BACKEND.md` | Concluída |
+| FE-S08-T07 | Documentação no `README.md`, bateria final (`lint`, `test`, `build`, `e2e`) e fechamento da Spec 08 | Concluída |
 
-## Resultados finais dos testes
-- `npm run lint` (`eslint src e2e`): 0 erros, 0 avisos.
-- `npm test` (`ng test --watch=false`): 2 arquivos, 5/5 testes unitários passando.
-- `npm run build` (`ng build`): bundle de produção gerado com lazy chunks sem erros ou avisos.
-- `npm run e2e` (`playwright test` em `desktop` 1440×900 e `mobile` 390×844, incluindo checagem em 360 px): 52/52 testes E2E passando.
+## Resultados finais das verificações (separados por ambiente)
 
-## Integração (Specs 07 e 08)
-- API local iniciada via Compose; PostgreSQL healthy e readiness `http://127.0.0.1:8080/actuator/health/readiness` respondeu `200 UP`.
-- Adicionado cliente HTTP inicial com cookies, CSRF, refresh serializado, erros e chave de idempotência (`src/app/core/api-client.service.ts`). Ainda não conectado aos formulários ou serviços de domínio.
-- Build, lint e testes unitários passaram após essa alteração (5 testes). Testes HTTP contra conta de teste e Playwright da integração ainda não executados.
-- Pendências por tela e evidência: `docs/integracao/PENDENCIAS-BACKEND.md`.
-- Specs 07 e 08 permanecem incompletas: falta integrar sessão/carteira, movimentações, contas, transferências e demais telas; validar persistência com conta criada pela API e Playwright desktop/mobile.
+### 1. Verificações estáticas e unitárias/HTTP (Mocks controlados)
+- `npm run lint` (`eslint src e2e`): **0 erros, 0 avisos**.
+- `npm test` (`ng test --watch=false`): **3 arquivos, 11/11 testes passando** (`api-client.service.spec.ts` com 6 testes HTTP de CSRF, cookies, refresh serializado concorrente, `If-Match`/`409 VERSION_CONFLICT`, paginação e mappers; `wallet.store.spec.ts` com 4 testes de domínio; `app.spec.ts` com 1 teste).
+- `npm run build` (`ng build`): **bundle de produção gerado sem erros ou avisos**.
+- Playwright modo demonstração explícito (`?demo=1`, fixtures locais): **52/52 testes E2E passando** em `desktop` (`1440×900`), `mobile` (`390×844`) e `360 px`.
+
+### 2. Verificações integradas com o Backend Real (`http://127.0.0.1:8080`)
+- Playwright modo integrado real (`e2e/api-integration.spec.ts`): **4/4 testes E2E passando** (`2` fluxos ponta a ponta × `2` viewports `desktop` 1440×900 e `mobile` 390×844), validando com contas reais criadas na API e `page.reload()`:
+  - `GET /auth/csrf`, `POST /auth/register`, `POST /auth/login`, `GET /auth/me` (sessão `HttpOnly`) e `POST /auth/logout` (bloqueio pós-logout);
+  - Estado honesto de indisponibilidade em `/perfil` (*Salvar perfil* desabilitado);
+  - `GET/POST /wallets` (carteira inicial + criação de 2ª carteira), `GET/POST/DELETE /wallets/{id}/members` (adição por e-mail e remoção com `If-Match`);
+  - `GET/PUT /budget/targets` (metas 100% com `If-Match`), `GET/POST/PATCH /categories`, `GET/POST/PATCH/DELETE /subcategories`, `POST /category-exports` e `POST /category-imports` entre carteiras distintas;
+  - `GET/POST/PATCH/DELETE /bank-accounts` (abertura `OPENING`, saldo inicial imutável na edição, bloqueio `409 ACCOUNT_BALANCE_NOT_ZERO` e arquivamento com saldo `0.00`);
+  - `POST/GET /transfers` e `POST /transfers/{id}/reverse` (conservação de `walletBalance` e estorno);
+  - `POST/GET /transactions` (Entrada com `initialSettlement` e Saída com `goalCode`), `POST/GET /transaction-series` (`INSTALLMENTS` e `RECURRING`), `PATCH /price-change` e `POST /transactions/batch-settlements`;
+  - `GET /cards`, `GET/PATCH /cards/{id}`, `POST /purchases/{id}/move-invoice` (com `reason` e `version`), `POST /invoices/{closingMonth}/payments`, `GET /monthly-overview` e `GET /alerts` na Visão geral.
+- Pendências abertas (exclusivamente por ausência no contrato `docs/api`, sem nenhuma falha de implementação no backend): documentadas em `docs/integracao/PENDENCIAS-BACKEND.md`.

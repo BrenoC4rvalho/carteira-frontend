@@ -1,59 +1,74 @@
-# OrbitaFinancas
+# Órbita Finanças — Frontend (Angular 21)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.5.
+Aplicação web responsiva (mobile-first) do **Órbita Finanças**, construída com **Angular 21** (standalone + signals + zoneless) e **Tailwind CSS v4**, integrada à **Carteira API (`/api/v1`)** conforme o contrato em `docs/api/openapi.yaml` e `docs/api/guia-frontend.md`.
 
-## Development server
+## Pré-requisitos
 
-To start a local development server, run:
+- **Node.js** `v24.12+` e **npm** `11+`
+- **Backend de desenvolvimento (Carteira API)** em execução em `http://127.0.0.1:8080` (via Docker Compose com PostgreSQL)
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Verifique a saúde do backend antes de iniciar os fluxos integrados:
 
 ```bash
-ng generate component component-name
+curl -fsS http://127.0.0.1:8080/actuator/health/readiness
+# Esperado: {"status":"UP"}
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Configuração de URL da API e Proxy
+
+- **Em desenvolvimento (`npm start`)**: o servidor Angular usa `proxy.conf.json` (configurado em `angular.json`) para encaminhar `/api/v1/**` para `http://127.0.0.1:8080` preservando a mesma origem do navegador (`changeOrigin: false`), de forma que os cookies `HttpOnly` (`ACCESS_TOKEN` e `REFRESH_TOKEN`) e o cookie legível `XSRF-TOKEN` sejam gerenciados nativamente pelo navegador.
+- **Em produção / customização**: o prefixo padrão é `/api/v1/` (mesma origem) e pode ser sobrescrito via o token de injeção `API_BASE_URL` em `src/app/core/api-client.service.ts`.
+
+## Executando o Frontend
 
 ```bash
-ng generate --help
+npm install
+npm start
 ```
 
-## Building
+Acesse:
+- **Modo integrado (padrão — consome a Carteira API real)**: `http://localhost:4200/`
+  - No cadastro (`/cadastro`), use uma senha de **12 a 72 bytes UTF-8**.
+  - No primeiro login de um usuário sem carteiras, a carteira inicial `"Carteira pessoal"` (`America/Sao_Paulo`) é criada automaticamente.
+- **Modo demonstração explícito (fixtures locais determinísticas)**: `http://localhost:4200/login?demo=1`
+  - Preserva os dados simulados (`src/app/core/seed.ts`) sem realizar mutações na API.
 
-To build the project run:
+## Build, Lint e Testes
+
+### 1. Lint (ESLint — TypeScript, templates Angular e E2E)
 
 ```bash
-ng build
+npm run lint
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+### 2. Testes Unitários e HTTP (Vitest)
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Inclui testes de domínio simulado (`src/app/core/wallet.store.spec.ts`) e testes HTTP de contrato (`src/app/core/api-client.service.spec.ts`: CSRF, rotação de cookies, refresh serializado em `401` concorrente, `ETag`/`If-Match`, `Idempotency-Key`, paginação e erros `application/problem+json`):
 
 ```bash
-ng test
+npm test
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+### 3. Build de Produção
 
 ```bash
-ng e2e
+npm run build
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Os artefatos otimizados são gerados em `dist/orbita-financas/`.
 
-## Additional Resources
+### 4. Testes End-to-End com Playwright (`desktop` 1440×900 e `mobile` 390×844)
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+A suíte Playwright sobe (ou reutiliza) `ng serve --port 4300` com `proxy.conf.json` apontando para `http://127.0.0.1:8080`:
+
+```bash
+# Suíte completa (integração com backend real + regressão visual com fixtures em ?demo=1)
+npm run e2e
+
+# Executar apenas a suíte integrada contra o backend real (desktop + mobile)
+npx playwright test e2e/api-integration.spec.ts
+```
+
+## Mapeamento e Pendências de Contrato
+
+Consulte `docs/integracao/PENDENCIAS-BACKEND.md` para a matriz completa por tela e operação, diferenciando operações **Integradas** e testadas no backend real das **Ausências no contrato (`docs/api`)** sinalizadas honestamente na interface sem simular persistência.
