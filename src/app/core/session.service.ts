@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Profile } from './models';
 import { WalletStore } from './wallet.store';
+import { ApiClient } from './api-client.service';
 
 const SESSION_KEY = 'orbita-angular-session-v1';
 
@@ -15,6 +16,7 @@ interface SessionState {
 export class SessionService {
   private readonly router = inject(Router);
   private readonly wallets = inject(WalletStore);
+  private readonly api = inject(ApiClient);
   private readonly state = signal<SessionState>(this.load());
 
   readonly signedOut = computed(() => this.state().signedOut);
@@ -56,6 +58,7 @@ export class SessionService {
   }
 
   logout(): void {
+    void this.api.logout().catch(() => undefined);
     this.state.update((s) => ({ ...s, signedOut: true }));
     this.persist();
     void this.router.navigateByUrl('/login');

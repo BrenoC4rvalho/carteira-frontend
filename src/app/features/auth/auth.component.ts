@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { IconDirective } from '../../shared/ui/icon/icon.directive';
 import { SessionService } from '../../core/session.service';
+import { ApiClient } from '../../core/api-client.service';
 
 /** Login e cadastro com sessao simulada (rota decide o modo). */
 @Component({
@@ -48,10 +49,12 @@ import { SessionService } from '../../core/session.service';
 export class AuthComponent {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly session = inject(SessionService);
+  private readonly api = inject(ApiClient);
   private readonly router = inject(Router);
 
   protected readonly register = inject(Router).url.startsWith('/cadastro');
   protected readonly error = signal('');
+  protected readonly busy = signal(false);
   protected readonly form = this.fb.group({
     name: [''],
     email: [this.register ? '' : this.session.profile().email, [Validators.required, Validators.email]],
@@ -59,16 +62,28 @@ export class AuthComponent {
     confirmation: [''],
   });
 
-  protected submit(): void {
+  protected async submit(): Promise<void> {
     const v = this.form.getRawValue();
     const name = v.name.trim();
     if (this.register && !name) return this.fail('Informe seu nome.');
     if (this.form.controls.email.invalid) return this.fail('Informe um e-mail válido.');
-    if (this.form.controls.password.invalid) return this.fail('A senha deve ter ao menos 8 caracteres.');
+    if (v.password.length < 12) return this.fail('A senha deve ter ao menos 12 caracteres.');
     if (this.register && v.password !== v.confirmation) return this.fail('As senhas devem ser iguais.');
     const hash = location.hash.startsWith('#categorias=') ? location.hash : '';
-    this.session.enter(this.register ? name : this.session.profile().name, v.email.trim());
-    void this.router.navigateByUrl(hash ? '/configuracoes' + hash : '/visao-geral');
+    this.busy.set(true);
+    try {
+      if (this.register) {
+        await this.api.register(v.email.trim(), v.password);
+      }
+      // Registration does not establish a session in the backend contract.
+      await this.api.login(v.email.trim(), v.password);
+      const user = await this.api.currentUser();
+      this.session.enter(this.register ? name : this.session.profile().name, user.email);
+      void this.router.navigateByUrl(hash ? '/configuracoes' + hash : '/visao-geral');
+    } catch (e) {
+      const problem = e as { code?: string; detail?: string };
+      this.fail(problem.code === 'INVALID_CREDENTIALS' ? 'E-mail ou senha inválidos.' : problem.detail || 'Não foi possível conectar à API.');
+    } finally { this.busy.set(false); }
   }
 
   private fail(message: string): void {
