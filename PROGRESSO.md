@@ -17,8 +17,8 @@
 | 04 | Concluída (`frontend-spec-04`) |
 | 05 | Concluída (`frontend-spec-05`) |
 | 06 | Concluída (`frontend-spec-06`) |
-| 07 | Aguardando documentação do backend |
-| 08 | Aguardando documentação do backend |
+| 07 | Em andamento |
+| 08 | Aguardando conclusão da Spec 07 |
 
 ## Tarefas concluídas
 | ID | Descrição | Estado |
@@ -54,6 +54,7 @@
 | FE-S06-T02 | Comparação visual Protótipo × Angular em 1440×900, 390×844 e 360 px (`docs/VALIDACAO-VISUAL.md`) | Concluída |
 | FE-S06-T03 | Ajuste fino de espaçamento de badge em compras parceladas da fatura | Concluída |
 | FE-S06-T04 | Configuração de ESLint, testes unitários Vitest, build e validação E2E final | Concluída |
+| FE-S07-T01 | Verificação do backend local (`200 UP`) e mapeamento completo em `docs/integracao/PENDENCIAS-BACKEND.md` | Concluída |
 
 ## Resultados finais dos testes
 - `npm run lint` (`eslint src e2e`): 0 erros, 0 avisos.
