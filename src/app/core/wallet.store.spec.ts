@@ -30,9 +30,9 @@ describe('Domínio simulado (WalletStore, Contas e Configurações)', () => {
     expect(summary.predicted).toBe(2378110);
   });
 
-  it('conserva o saldo total e os totais do mês ao registrar transferência válida', () => {
+  it('conserva o saldo total e os totais do mês ao registrar transferência válida', async () => {
     const before = store.totalBalance();
-    const res = accounts.saveTransfer({
+    const res = await accounts.saveTransfer({
       amount: 250,
       due: '2026-12-06',
       title: 'Transferência unit',
@@ -46,8 +46,8 @@ describe('Domínio simulado (WalletStore, Contas e Configurações)', () => {
     expect(store.summary(DEMO_MONTH).outgoing).toBe(505670);
   });
 
-  it('rejeita transferência para a mesma conta e metas com soma diferente de 100%', () => {
-    const same = accounts.saveTransfer({
+  it('rejeita transferência para a mesma conta e metas com soma diferente de 100%', async () => {
+    const same = await accounts.saveTransfer({
       amount: 100,
       due: '2026-12-06',
       title: 'Inválida',

@@ -1,8 +1,10 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { DemoModeService } from '../../core/demo-mode.service';
+import { newId } from '../../core/format';
+import { ToastService } from '../../core/toast.service';
 import { DialogComponent } from '../../shared/ui/dialog/dialog.component';
 import { FieldComponent } from '../../shared/ui/field/field.component';
-import { ToastService } from '../../core/toast.service';
 import { ACCOUNT_KINDS, AccountsService } from './accounts.service';
 
 @Component({
@@ -11,6 +13,15 @@ import { ACCOUNT_KINDS, AccountsService } from './accounts.service';
   template: `
     <app-dialog [title]="existing() ? 'Editar conta' : 'Nova conta'" (closed)="closed.emit()" #dlg>
       <form class="stack" data-form="account" [formGroup]="form" (ngSubmit)="submit(dlg)" novalidate>
+        @if (!demo.isDemo()) {
+          <p class="notice" data-testid="account-api-notice">
+            {{
+              existing()
+                ? 'Na API, apenas o nome da conta pode ser alterado; o saldo inicial de abertura é imutável e o tipo de conta não é persistido.'
+                : 'O tipo de conta não faz parte do contrato atual da API e fica apenas informativo.'
+            }}
+          </p>
+        }
         <div class="form-grid">
           <app-field label="Nome da conta" [error]="nameError()">
             <input formControlName="name" maxlength="64" placeholder="Ex. Banco Inter" [attr.aria-invalid]="nameInvalid()" />
@@ -29,7 +40,7 @@ import { ACCOUNT_KINDS, AccountsService } from './accounts.service';
         <p class="form-error" role="alert">{{ error() }}</p>
         <div class="dialog-foot">
           <button type="button" class="btn" (click)="dlg.close()">Cancelar</button>
-          <button type="submit" class="primary">Salvar conta</button>
+          <button type="submit" class="primary" [disabled]="busy()">Salvar conta</button>
         </div>
       </form>
     </app-dialog>
@@ -37,6 +48,7 @@ import { ACCOUNT_KINDS, AccountsService } from './accounts.service';
 })
 export class AccountDialogComponent implements OnInit {
   private readonly service = inject(AccountsService);
+  protected readonly demo = inject(DemoModeService);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder).nonNullable;
 
@@ -45,6 +57,10 @@ export class AccountDialogComponent implements OnInit {
 
   protected readonly kinds = ACCOUNT_KINDS;
   protected readonly error = signal('');
+  protected readonly busy = signal(false);
+  private idempotencyKey = newId();
+  private lastSignature = '';
+
   protected readonly existing = computed(() => {
     const id = this.accountId();
     return id ? this.service.findAccount(id) : undefined;
@@ -61,9 +77,15 @@ export class AccountDialogComponent implements OnInit {
     if (item) {
       this.form.reset({
         name: item.name,
-        kind: item.kind,
+        kind: this.kinds.includes(item.kind as (typeof ACCOUNT_KINDS)[number]) ? item.kind : 'Corrente',
         initial: item.initial / 100,
       });
+    }
+    if (!this.demo.isDemo()) {
+      this.form.controls.kind.disable({ emitEvent: false });
+      if (item) {
+        this.form.controls.initial.disable({ emitEvent: false });
+      }
     }
   }
 
@@ -76,7 +98,7 @@ export class AccountDialogComponent implements OnInit {
     return this.nameInvalid() ? 'Informe o nome da conta.' : '';
   }
 
-  protected submit(dlg: DialogComponent): void {
+  protected async submit(dlg: DialogComponent): Promise<void> {
     this.error.set('');
     this.form.markAllAsTouched();
     const raw = this.form.getRawValue();
@@ -84,15 +106,28 @@ export class AccountDialogComponent implements OnInit {
       this.error.set('Informe o nome da conta.');
       return;
     }
-    const res = this.service.saveAccount(
-      { name: raw.name, kind: raw.kind, initial: Number(raw.initial ?? 0) },
-      this.existing()?.id,
-    );
-    if (!res.ok) {
-      this.error.set(res.error);
-      return;
+
+    const sig = `${raw.name.trim()}|${raw.initial}|${this.existing()?.id ?? 'new'}`;
+    if (sig !== this.lastSignature) {
+      this.idempotencyKey = newId();
+      this.lastSignature = sig;
     }
-    dlg.close();
-    this.toast.notify(res.message);
+
+    this.busy.set(true);
+    try {
+      const res = await this.service.saveAccount(
+        { name: raw.name, kind: raw.kind, initial: Number(raw.initial ?? 0) },
+        this.existing()?.id,
+        this.idempotencyKey,
+      );
+      if (!res.ok) {
+        this.error.set(res.error);
+        return;
+      }
+      dlg.close();
+      this.toast.notify(res.message);
+    } finally {
+      this.busy.set(false);
+    }
   }
 }

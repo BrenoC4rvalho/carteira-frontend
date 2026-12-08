@@ -30,7 +30,7 @@ import { TransferDialogComponent } from './transfer-dialog.component';
         <button type="button" class="btn" (click)="openTransfer()">
           <svg appIcon="swap"></svg>Nova transferência
         </button>
-        @if (service.isAdmin()) {
+        @if (service.canEditAccounts()) {
           <button type="button" class="primary" (click)="accountModal.set({ open: true })">
             <svg appIcon="plus"></svg>Nova conta
           </button>
@@ -58,14 +58,16 @@ import { TransferDialogComponent } from './transfer-dialog.component';
           </div>
           <p class="subtitle">Saldo atual</p>
           <p class="big money" [attr.data-testid]="'balance-' + account.id">{{ service.balance(account) | money }}</p>
-          @if (service.isAdmin()) {
+          @if (service.canEditAccounts()) {
             <div class="buttons card-actions">
               <button type="button" class="btn" [attr.aria-label]="'Editar conta ' + account.name" (click)="accountModal.set({ open: true, id: account.id })">
                 <svg appIcon="pencil"></svg>Editar conta
               </button>
-              <button type="button" class="btn danger" [attr.aria-label]="'Excluir conta ' + account.name" (click)="openDelete(account.id)">
-                Excluir
-              </button>
+              @if (service.isAdmin()) {
+                <button type="button" class="btn danger" [attr.aria-label]="'Excluir conta ' + account.name" (click)="openDelete(account.id)">
+                  Excluir
+                </button>
+              }
             </div>
           }
         </article>
@@ -126,8 +128,8 @@ export class AccountsPage {
     this.deletingId.set(id);
   }
 
-  protected confirmDelete(id: string): void {
-    const res = this.service.deleteAccount(id);
+  protected async confirmDelete(id: string): Promise<void> {
+    const res = await this.service.deleteAccount(id);
     if (!res.ok) {
       this.deleteError.set(res.error);
       return;

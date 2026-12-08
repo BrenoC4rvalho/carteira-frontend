@@ -60,6 +60,7 @@
 | FE-S08-T01 | Sessão HTTP (`auth/me`, login, cadastro, logout, guards), carteira ativa e indisponibilidade honesta em `/perfil` | Concluída |
 | FE-S08-T02 | Listagem integrada de Movimentações (caixa, projeções, faturas, transferências) e baixa em lote | Concluída |
 | FE-S08-T03 | Formulários de Saída e Entrada (única, parcelada, recorrente, escopo de série e reajuste) | Concluída |
+| FE-S08-T04 | Contas bancárias (abertura, renomeação, arquivamento saldo zero) e Transferências (criação e estorno) | Concluída |
 
 ## Resultados finais dos testes
 - `npm run lint` (`eslint src e2e`): 0 erros, 0 avisos.
