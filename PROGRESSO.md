@@ -61,6 +61,9 @@
 - `npm run build` (`ng build`): bundle de produção gerado com lazy chunks sem erros ou avisos.
 - `npm run e2e` (`playwright test` em `desktop` 1440×900 e `mobile` 390×844, incluindo checagem em 360 px): 52/52 testes E2E passando.
 
-## Pendências / Próxima ação
-- Fase visual (Specs 00 a 06) concluída e tagueada (`frontend-spec-00` a `frontend-spec-06`).
-- Specs 07 e 08 permanecem em `Aguardando documentação do backend`: iniciar somente quando o usuário enviar a documentação da API e autorizar a fase de integração.
+## Integração (Specs 07 e 08)
+- API local iniciada via Compose; PostgreSQL healthy e readiness `http://127.0.0.1:8080/actuator/health/readiness` respondeu `200 UP`.
+- Adicionado cliente HTTP inicial com cookies, CSRF, refresh serializado, erros e chave de idempotência (`src/app/core/api-client.service.ts`). Ainda não conectado aos formulários ou serviços de domínio.
+- Build, lint e testes unitários passaram após essa alteração (5 testes). Testes HTTP contra conta de teste e Playwright da integração ainda não executados.
+- Pendências por tela e evidência: `docs/integracao/PENDENCIAS-BACKEND.md`.
+- Specs 07 e 08 permanecem incompletas: falta integrar sessão/carteira, movimentações, contas, transferências e demais telas; validar persistência com conta criada pela API e Playwright desktop/mobile.
