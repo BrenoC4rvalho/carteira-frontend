@@ -1,6 +1,6 @@
 # Órbita Finanças — Specs do frontend Angular
 
-O protótipo [Órbita Finanças](https://orbita-financas.playfulbard128.chatgpt.site) é a referência visual e de interação. Abra-o com Playwright MCP. Crie o projeto do zero com a Angular CLI e implemente as telas com dados simulados. A segunda fase integra o frontend com a API do backend, depois que o usuário fornecer a documentação e pedir a execução dessa fase.
+O protótipo [Órbita Finanças](https://orbita-financas.playfulbard128.chatgpt.site) é a referência visual e de interação. Na fase visual, crie o projeto com a Angular CLI e implemente as telas com dados simulados. Na fase de integração, continue no projeto existente e use a documentação do backend em `docs/api`.
 
 | Spec | Entrega | Fase |
 | --- | --- | --- |
@@ -11,7 +11,9 @@ O protótipo [Órbita Finanças](https://orbita-financas.playfulbard128.chatgpt.
 | [04](04-contas-bancarias-e-transferencias.md) | Contas bancárias e formulário de transferência | Visual |
 | [05](05-demais-telas-do-prototipo.md) | Cartões, orçamento, configurações e demais telas visíveis | Visual |
 | [06](06-validacao-visual-com-playwright.md) | Critérios visuais e funcionais em celular e desktop | Visual |
-| [07](07-contrato-e-infraestrutura-http.md) | Mapear contrato, autenticação e infraestrutura HTTP | Integração futura |
-| [08](08-integracao-api-e-testes.md) | Integrar as telas e validar com a API | Integração futura |
+| [07](07-contrato-e-infraestrutura-http.md) | Mapear `docs/api`, autenticação e infraestrutura HTTP | Integração |
+| [08](08-integracao-api-e-testes.md) | Integrar as telas, validar com a API e registrar pendências do backend | Integração |
 
 O [prompt de execução](PROMPT.md) inicia todas as Specs 00 a 06 em sequência. Extraia esta pasta no ambiente em que o agente deve criar o projeto Angular.
+
+Use o [prompt de integração](PROMPT-INTEGRACAO.md) no projeto Angular já criado para executar as Specs 07 e 08 com a documentação em `docs/api`.

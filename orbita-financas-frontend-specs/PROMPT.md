@@ -8,4 +8,4 @@ Comece por Movimentações e pelos formulários de Saída e Entrada. Use Angular
 
 Divida cada spec em tarefas, trabalhe uma por vez e atualize o PROGRESSO.md. Valide a tarefa e faça um commit local em inglês com o ID correspondente. Avance automaticamente até concluir a última spec visual. Confira e teste a aplicação Angular com Playwright em desktop e celular.
 
-Deixe as Specs 07 e 08 pendentes. Execute essas duas specs somente depois que eu enviar a documentação do backend e pedir a integração. Por enquanto, entregue as telas e os fluxos simulados, com as verificações realizadas e as pendências reais registradas.
+Deixe as Specs 07 e 08 para a fase de integração, iniciada com `PROMPT-INTEGRACAO.md` e a documentação em `docs/api`. Entregue as telas e os fluxos simulados, com as verificações realizadas e as pendências reais registradas.
