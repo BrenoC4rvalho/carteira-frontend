@@ -12,6 +12,11 @@ import { TxRowComponent } from './tx-row.component';
 import { TxFiltersDialogComponent } from './tx-filters-dialog.component';
 import { SettleDialogComponent } from './settle-dialog.component';
 
+interface SettleRequestState {
+  rows: TxRow[];
+  monthMode?: 'out' | 'in';
+}
+
 @Component({
   selector: 'app-transactions-page',
   imports: [IconDirective, EmptyStateComponent, MoneyPipe, TxRowComponent, TxFiltersDialogComponent, SettleDialogComponent],
@@ -61,15 +66,15 @@ import { SettleDialogComponent } from './settle-dialog.component';
         }
       </div>
       <footer class="buttons tx-bulk">
-        <button type="button" class="btn" (click)="settle(outRows())"><svg appIcon="check"></svg>Pagar todas as despesas do mês</button>
-        <button type="button" class="btn" (click)="settle(inRows())"><svg appIcon="down"></svg>Receber todas as entradas do mês</button>
+        <button type="button" class="btn" (click)="settle(outRows(), 'out')"><svg appIcon="check"></svg>Pagar todas as despesas do mês</button>
+        <button type="button" class="btn" (click)="settle(inRows(), 'in')"><svg appIcon="down"></svg>Receber todas as entradas do mês</button>
       </footer>
     </section>
     @if (filtersOpen()) {
       <app-tx-filters-dialog (closed)="filtersOpen.set(false)" />
     }
-    @if (settleRows()) {
-      <app-settle-dialog [rows]="settleRows()!" (closed)="settleRows.set(null)" />
+    @if (settleRequest(); as req) {
+      <app-settle-dialog [rows]="req.rows" [monthMode]="req.monthMode" (closed)="settleRequest.set(null)" />
     }
   `,
 })
@@ -80,7 +85,7 @@ export class TransactionsPage {
   private readonly router = inject(Router);
 
   protected readonly filtersOpen = signal(false);
-  protected readonly settleRows = signal<TxRow[] | null>(null);
+  protected readonly settleRequest = signal<SettleRequestState | null>(null);
   protected readonly monthTitle = computed(() => nameMonth(this.tx.period()));
   protected readonly selectedRows = computed(() => this.tx.rows().filter((r) => this.tx.selected().has(r.id)));
   protected readonly outRows = computed(() => this.tx.rows().filter((r) => r.type === 'out'));
@@ -92,10 +97,10 @@ export class TransactionsPage {
     () => this.tx.selected().size > 0 && this.tx.selected().size < this.tx.selectableIds().size,
   );
 
-  protected settle(rows: TxRow[]): void {
+  protected settle(rows: TxRow[], monthMode?: 'out' | 'in'): void {
     const eligible = this.tx.eligible(rows);
     if (!eligible.length) return this.toast.notify('Nenhuma movimentação em aberto para confirmar.');
-    this.settleRows.set(eligible);
+    this.settleRequest.set({ rows: eligible, monthMode });
   }
 
   /** Transferencias so se editam em Contas bancarias. */

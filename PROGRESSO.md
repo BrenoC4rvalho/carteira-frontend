@@ -58,6 +58,7 @@
 | FE-S07-T02 | Cliente HTTP completo (`ApiClient`), DTOs, mappers BRL/datas/erros e `DemoModeService` | Concluída |
 | FE-S07-T03 | Suíte de testes HTTP unitários (CSRF, refresh serializado, `ETag`/`If-Match`, erros) | Concluída |
 | FE-S08-T01 | Sessão HTTP (`auth/me`, login, cadastro, logout, guards), carteira ativa e indisponibilidade honesta em `/perfil` | Concluída |
+| FE-S08-T02 | Listagem integrada de Movimentações (caixa, projeções, faturas, transferências) e baixa em lote | Concluída |
 
 ## Resultados finais dos testes
 - `npm run lint` (`eslint src e2e`): 0 erros, 0 avisos.

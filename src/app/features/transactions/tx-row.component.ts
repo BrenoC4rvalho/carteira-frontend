@@ -15,7 +15,14 @@ import { TransactionsService } from './transactions.service';
   host: { class: 'contents' },
   template: `
     <div class="tx" role="row">
-      <input type="checkbox" [attr.aria-label]="'Selecionar ' + row().title" [checked]="selected()" [disabled]="!selectable()" (change)="toggled.emit($any($event.target).checked)" />
+      <input
+        type="checkbox"
+        [attr.aria-label]="'Selecionar ' + row().title"
+        [title]="row().projected ? 'Projeção recorrente — confirmada pelos botões de lote mensal' : ''"
+        [checked]="selected()"
+        [disabled]="!selectable()"
+        (change)="toggled.emit($any($event.target).checked)"
+      />
       <div class="item-main">
         <app-tile-icon [icon]="glyph()" [tone]="row().type === 'in' ? 'green' : row().card ? 'warm' : ''" />
         <div class="grow">
@@ -70,7 +77,9 @@ export class TxRowComponent {
   });
   protected readonly badge = computed(() => {
     const r = this.row();
-    if (r.bill && r.bill.open > 0 && r.bill.paid > 0) return { text: 'Parcial', kind: 'pending' };
+    if ((r.bill && r.bill.open > 0 && r.bill.paid > 0) || r.statusCode === 'PARTIAL') {
+      return { text: STATUS_LABELS.partial, kind: 'pending' };
+    }
     const s = this.store.status(r);
     return { text: STATUS_LABELS[s], kind: s };
   });
