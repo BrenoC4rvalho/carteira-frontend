@@ -11,10 +11,15 @@ describe('Domínio simulado (WalletStore, Contas e Configurações)', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.setItem('orbita-demo-explicit', '1');
     TestBed.configureTestingModule({});
     store = TestBed.inject(WalletStore);
     accounts = TestBed.inject(AccountsService);
     settings = TestBed.inject(SettingsService);
+  });
+
+  afterEach(() => {
+    sessionStorage.clear();
   });
 
   it('calcula saldo consolidado, entradas e saídas sem duplicar faturas', () => {

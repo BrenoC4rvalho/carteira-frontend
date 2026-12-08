@@ -9,18 +9,36 @@ export interface Account {
   kind: string;
   /** centavos */
   initial: number;
+  openingDate?: string;
+  /** centavos (modo integrado) */
+  currentBalance?: number;
+  negativeBalance?: boolean;
+  status?: 'ACTIVE' | 'ARCHIVED';
+  version?: number;
+  etag?: string;
+}
+
+export interface SubcategoryItem {
+  id: string;
+  name: string;
+  version: number;
+  etag?: string;
 }
 
 export interface Category {
   id: string;
   name: string;
   subs: string[];
+  subItems?: SubcategoryItem[];
+  version?: number;
+  etag?: string;
 }
 
 export interface Member {
   id: string;
   name: string;
   role: Role;
+  email?: string;
 }
 
 export interface Transaction {
@@ -35,6 +53,7 @@ export interface Transaction {
   destination?: string;
   cat: string;
   sub?: string;
+  subId?: string | null;
   goal: number | null;
   mode: TxMode;
   part?: string;
@@ -43,6 +62,19 @@ export interface Transaction {
   series?: string;
   raiseDate?: string;
   raiseAmount?: number;
+  /** metadados do modo integrado */
+  statusCode?: 'PENDING' | 'PARTIAL' | 'SETTLED' | 'CANCELLED';
+  settledAmount?: number;
+  remainingAmount?: number;
+  overdue?: boolean;
+  projected?: boolean;
+  occurrenceIndex?: number;
+  seriesVersion?: number;
+  seriesEtag?: string;
+  version?: number;
+  etag?: string;
+  reversed?: boolean;
+  reversalDate?: string | null;
 }
 
 export interface CardPurchase {
@@ -51,10 +83,14 @@ export interface CardPurchase {
   amount: number;
   date: string;
   month: string;
+  closingMonth?: string;
   cat: string;
   sub?: string;
+  subId?: string | null;
   goal: number;
   part?: string;
+  version?: number;
+  etag?: string;
 }
 
 export interface CardPayment {
@@ -63,6 +99,7 @@ export interface CardPayment {
   amount: number;
   account: string;
   date: string;
+  reversed?: boolean;
 }
 
 export interface CreditCard {
@@ -76,6 +113,23 @@ export interface CreditCard {
   account: string;
   purchases: CardPurchase[];
   payments: CardPayment[];
+  usedLimit?: number;
+  availableLimit?: number;
+  overLimit?: boolean;
+  configurationEffectiveFrom?: string | null;
+  version?: number;
+  etag?: string;
+  invoicesByClosing?: Record<string, Invoice>;
+  invoicesByDue?: Record<string, Invoice>;
+}
+
+export interface PriceAlertItem {
+  id: string;
+  seriesId: string;
+  title: string;
+  amount: number;
+  raiseAmount: number;
+  raiseDate: string;
 }
 
 export interface Wallet {
@@ -88,9 +142,18 @@ export interface Wallet {
   members: Member[];
   tx: Transaction[];
   cards: CreditCard[];
+  ownerId?: string;
+  zoneId?: string;
+  version?: number;
+  etag?: string;
+  totalBalance?: number;
+  goalsVersion?: number;
+  goalsEtag?: string;
+  alerts?: PriceAlertItem[];
 }
 
 export interface Profile {
+  id?: string;
   name: string;
   email: string;
 }
@@ -104,6 +167,11 @@ export interface Invoice {
   due: string;
   close: string;
   label: string;
+  closingMonth?: string;
+  dueMonth?: string;
+  cycleStatus?: 'OPEN' | 'CLOSED';
+  paymentStatus?: 'EMPTY' | 'UNPAID' | 'PARTIAL' | 'PAID';
+  overdue?: boolean;
 }
 
 /** Linha exibida em Movimentacoes: movimentacao ou fatura consolidada. */

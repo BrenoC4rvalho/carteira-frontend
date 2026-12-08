@@ -57,6 +57,7 @@
 | FE-S07-T01 | Verificação do backend local (`200 UP`) e mapeamento completo em `docs/integracao/PENDENCIAS-BACKEND.md` | Concluída |
 | FE-S07-T02 | Cliente HTTP completo (`ApiClient`), DTOs, mappers BRL/datas/erros e `DemoModeService` | Concluída |
 | FE-S07-T03 | Suíte de testes HTTP unitários (CSRF, refresh serializado, `ETag`/`If-Match`, erros) | Concluída |
+| FE-S08-T01 | Sessão HTTP (`auth/me`, login, cadastro, logout, guards), carteira ativa e indisponibilidade honesta em `/perfil` | Concluída |
 
 ## Resultados finais dos testes
 - `npm run lint` (`eslint src e2e`): 0 erros, 0 avisos.

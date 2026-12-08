@@ -69,7 +69,18 @@ interface NavItem {
             </select>
           </div>
         </header>
-        <main id="main" tabindex="-1"><router-outlet /></main>
+        <main id="main" tabindex="-1">
+          @if (wallets.loadError(); as err) {
+            <section class="alert" role="alert">
+              <div>
+                <h2>Falha de comunicação com a API</h2>
+                <p>{{ err }}</p>
+              </div>
+              <button type="button" class="btn" (click)="wallets.retryLoad()">Tentar novamente</button>
+            </section>
+          }
+          <router-outlet />
+        </main>
       </div>
       <button type="button" class="fab primary" aria-label="Nova movimentação" (click)="requests.openMovement()">+</button>
       <app-movement-host />
@@ -98,7 +109,7 @@ export class ShellComponent implements OnDestroy {
   protected readonly collapsed = signal(false);
   private readonly isMobile = signal(this.mobile.matches);
   protected readonly mobileClosed = computed(() => this.isMobile() && !this.drawer());
-  protected readonly initials = computed(() => initials(this.session.profile().name));
+  protected readonly initials = computed(() => initials(this.session.profile().name || 'U'));
 
   private readonly url = toSignal(
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd), map(() => this.router.url)),
