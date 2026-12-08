@@ -17,8 +17,8 @@
 | 04 | Concluída (`frontend-spec-04`) |
 | 05 | Concluída (`frontend-spec-05`) |
 | 06 | Concluída (`frontend-spec-06`) |
-| 07 | Em andamento |
-| 08 | Aguardando conclusão da Spec 07 |
+| 07 | Concluída (`frontend-spec-07`) |
+| 08 | Em andamento |
 
 ## Tarefas concluídas
 | ID | Descrição | Estado |
@@ -56,6 +56,7 @@
 | FE-S06-T04 | Configuração de ESLint, testes unitários Vitest, build e validação E2E final | Concluída |
 | FE-S07-T01 | Verificação do backend local (`200 UP`) e mapeamento completo em `docs/integracao/PENDENCIAS-BACKEND.md` | Concluída |
 | FE-S07-T02 | Cliente HTTP completo (`ApiClient`), DTOs, mappers BRL/datas/erros e `DemoModeService` | Concluída |
+| FE-S07-T03 | Suíte de testes HTTP unitários (CSRF, refresh serializado, `ETag`/`If-Match`, erros) | Concluída |
 
 ## Resultados finais dos testes
 - `npm run lint` (`eslint src e2e`): 0 erros, 0 avisos.
